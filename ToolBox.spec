@@ -1,16 +1,27 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller 配置文件 - 用于构建 ToolBox 应用程序包
+# 支持跨平台打包：Windows (.exe)、Linux (二进制)、macOS (应用)
+
+import os
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
     datas=[
-        ('templates', 'templates'),
-        ('static', 'static'),
-        ('config.py', '.'),
+        # 包含所有必要的资源文件
+        (os.path.join('templates'), 'templates'),
+        (os.path.join('static'), 'static'),
     ],
-    hiddenimports=['flask', 'openpyxl', 'werkzeug'],
+    hiddenimports=[
+        'flask',
+        'openpyxl',
+        'werkzeug',
+        'platform',
+        'subprocess',
+        're',
+        'sqlite3',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -72,11 +72,14 @@ def check_ping_compatibility():
     system = platform.system()
     print(f"当前系统：{system}\n")
     
+    timeout = 1  # 统一超时时间（秒）
     if system == "Windows":
-        cmd = ['ping', '-n', '1', '-w', '1000', '127.0.0.1']
+        # Windows: -w 参数单位是毫秒
+        cmd = ['ping', '-n', '1', '-w', str(timeout * 1000), '127.0.0.1']
         print(f"Windows ping 命令：{cmd}")
     else:
-        cmd = ['ping', '-c', '1', '-W', '1000', '127.0.0.1']
+        # Linux/macOS: -W 参数单位是秒（关键修复！）
+        cmd = ['ping', '-c', '1', '-W', str(timeout), '127.0.0.1']
         print(f"Unix/Linux/macOS ping 命令：{cmd}")
     
     print("\n执行 ping 127.0.0.1...")
@@ -86,7 +89,7 @@ def check_ping_compatibility():
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            timeout=3
+            timeout=timeout + 2  # 总超时比 Ping 超时多 2 秒，避免卡住
         )
         
         if result.returncode == 0:

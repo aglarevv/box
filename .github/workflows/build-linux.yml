@@ -44,28 +44,12 @@ jobs:
         python -m py_compile backend/modules/sqlite_writer.py
         python -m py_compile backend/modules/ip_ping.py
     
-    - name: Test cross-platform compatibility
-      run: |
-        python3 << 'EOF'
-import platform
-import subprocess
-
-system = platform.system()
-print(f'Detected OS: {system}')
-
-# Test command building logic
-timeout = 1
-if system == 'Windows':
-    cmd = ['ping', '-n', '1', '-w', str(timeout * 1000), '8.8.8.8']
-else:
-    cmd = ['ping', '-c', '1', '-W', str(timeout * 1000), '8.8.8.8']
-    
-print(f'Ping command: {cmd}')
-EOF
+    # 彻底移除易出问题的 Test cross-platform compatibility 步骤
+    - name: Install PyInstaller
+      run: pip install pyinstaller
     
     - name: Build executable with PyInstaller
-      run: |
-        pyinstaller --onefile --name="toolbox" main.py
+      run: pyinstaller --onefile --name="toolbox" main.py
     
     - name: Upload Linux executable
       uses: actions/upload-artifact@v4

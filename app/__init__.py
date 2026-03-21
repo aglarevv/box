@@ -4,6 +4,7 @@
 # ============================================================================》
 
 import os
+import sys
 import logging
 from flask import Flask
 from config import SECRET_KEY, UPLOAD_FOLDER, MAX_CONTENT_LENGTH, HOST, PORT, DEBUG
@@ -13,13 +14,22 @@ def create_app():
     """
     工厂函数：创建并配置 Flask 应用
     
+    支持：
+    - 源代码运行（本地开发）
+    - PyInstaller 打包运行（onefile 模式）
+    
     返回值：
         Flask: 配置完成的 Flask 应用实例
     """
     
     # ======================== 目录配置 ========================
-    # 获取脚本运行的绝对根目录
-    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # 检测是否使用 PyInstaller 打包
+    if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+        # PyInstaller 打包后的环境
+        BASE_DIR = sys._MEIPASS
+    else:
+        # 源代码运行环境
+        BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     
     # 指定模板和静态文件目录（使用绝对路径以支持 PyInstaller 打包）
     TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')

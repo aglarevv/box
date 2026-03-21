@@ -14,56 +14,50 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.9', '3.10', '3.11']
+      # 关键修复：fail-fast 移到 strategy 内部
+      fail-fast: false
     
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
+      with:
+        fetch-depth: 1
     
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v4
       with:
         python-version: ${{ matrix.python-version }}
+        cache: 'pip'
     
-    - name: Install dependencies
+    - name: Install dependencies (Cross-Platform)
+      shell: pwsh
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        if (Test-Path "requirements.txt") {
+            pip install -r requirements.txt
+            Write-Host "✅ 依赖安装完成"
+        } else {
+            Write-Host "⚠ requirements.txt 不存在，跳过依赖安装"
+        }
     
-    - name: Run compatibility check
-      run: |
-        python check_compatibility.py
+    - name: Run full compatibility check
+      run: python check_compatibility.py
+      continue-on-error: false
     
-    - name: Check specific platform compatibility
-      run: |
-        python3 << 'EOF'
-import platform
-import subprocess
-
-system = platform.system()
-print(f'Current Platform: {system}')
-
-# Test platform detection
-if system == 'Windows':
-    ping_cmd = ['ping', '-n', '1', '-w', '1000', '127.0.0.1']
-    print('Testing Windows ping command')
-elif system == 'Darwin':
-    ping_cmd = ['ping', '-c', '1', '-W', '1000', '127.0.0.1']
-    print('Testing macOS ping command')
-else:
-    ping_cmd = ['ping', '-c', '1', '-W', '1000', '127.0.0.1']
-    print('Testing Linux ping command')
-
-print(f'Ping command: {ping_cmd}')
-
-try:
-    result = subprocess.run(ping_cmd, timeout=5, capture_output=True)
-    print(f'Ping exit code: {result.returncode}')
-    print('✓ Platform-specific ping command works')
-except Exception as e:
-    print(f'✗ Ping command failed: {e}')
-EOF
-    
-    - name: Create test result
+    - name: Generate test report
       if: always()
+      shell: bash
       run: |
-        echo "Compatibility test completed for ${{ matrix.os }} with Python ${{ matrix.python-version }}"
+        echo "=== Compatibility Test Report ===" > test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+        echo "OS: ${{ matrix.os }}" >> test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+        echo "Python Version: ${{ matrix.python-version }}" >> test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+        echo "Test Status: ${{ job.status }}" >> test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+        cat test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+    
+    - name: Upload test report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-report-${{ matrix.os }}-py${{ matrix.python-version }}
+        path: test-report-${{ matrix.os }}-py${{ matrix.python-version }}.txt
+        retention-days: 7
