@@ -165,7 +165,8 @@ jobs:
           path: ./artifacts  # 所有产物下载到artifacts目录
     
       - name: Create Release & Upload Assets
-        uses: ncipollo/release-action@v3
+        # 关键修复：将v3改为v1（该Action的官方稳定版本）
+        uses: ncipollo/release-action@v1
         with:
           name: Release ${{ github.ref_name }}  # Release名称（如Release v1.0.0）
           body: |
