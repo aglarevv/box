@@ -35,7 +35,7 @@ jobs:
     
     - name: Check specific platform compatibility
       run: |
-        python -c "
+        python3 << 'EOF'
 import platform
 import subprocess
 
@@ -61,7 +61,7 @@ try:
     print('✓ Platform-specific ping command works')
 except Exception as e:
     print(f'✗ Ping command failed: {e}')
-"
+EOF
     
     - name: Create test result
       if: always()

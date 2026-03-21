@@ -46,7 +46,7 @@ jobs:
     
     - name: Test cross-platform compatibility
       run: |
-        python -c "
+        python3 << 'EOF'
 import platform
 import subprocess
 
@@ -61,14 +61,14 @@ else:
     cmd = ['ping', '-c', '1', '-W', str(timeout * 1000), '8.8.8.8']
     
 print(f'Ping command: {cmd}')
-"
+EOF
     
     - name: Build executable with PyInstaller
       run: |
         pyinstaller --onefile --name="toolbox" main.py
     
     - name: Upload Linux executable
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: linux-executable-py${{ matrix.python-version }}
         path: dist/toolbox

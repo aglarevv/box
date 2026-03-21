@@ -2,7 +2,7 @@
 
 ## 🎯 项目概览
 
-**ToolBox 鸽子屋工具箱** - 一个跨平台 Flask 应用，提供 Excel 转换、批量 Ping 等功能。支持 Windows、Linux 和 macOS 运行，并通过 GitHub Actions 实现自动化构建和部署。
+**ToolBox 乌尔里希工具箱** - 一个跨平台 Flask 应用，提供 Excel 转换、批量 Ping 等功能。支持 Windows、Linux 和 macOS 运行，并通过 GitHub Actions 实现自动化构建和部署。
 
 ### 核心特性
 
@@ -63,7 +63,7 @@ box/
 
 #### 主页面路由 (main_bp)
 - `GET /` - 首页
-- `GET /department/<dept_type>` - 关于作者页面 (只支持'pigeon')
+- `GET /department/<dept_type>` - 关于作者页面
 - `GET/POST /excel-to-sqlite` - 转换页面
 - `GET /download/<filename>` - 文件下载
 - `POST /get-sheet-names` - 获取Excel sheet列表 (API)
