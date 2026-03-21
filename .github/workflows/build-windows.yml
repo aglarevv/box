@@ -46,7 +46,7 @@ jobs:
     
     - name: Build executable with PyInstaller
       run: |
-        pyinstaller --onefile --windowed --icon=app.ico --name="ToolBox" main.py
+        pyinstaller --onefile --windowed --icon=tank.png --name="ToolBox" main.py
       continue-on-error: true
     
     - name: Build executable (fallback without icon)

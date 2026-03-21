@@ -1,26 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller 配置文件 - 用于构建 ToolBox 应用程序包
-# 支持跨平台打包：Windows (.exe)、Linux (二进制)、macOS (应用)
+# PyInstaller 配置文件 - macOS 优化版本
+# 使用方式：pyinstaller ToolBox.spec
 
 import os
+import sys
+
+APP_NAME = "ToolBox"
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
     datas=[
-        # 包含所有必要的资源文件
-        (os.path.join('templates'), 'templates'),
-        (os.path.join('static'), 'static'),
+        ('templates', 'templates'),
+        ('static', 'static'),
     ],
     hiddenimports=[
-        'flask',
-        'openpyxl',
-        'werkzeug',
-        'platform',
-        'subprocess',
-        're',
-        'sqlite3',
+        'flask', 'openpyxl', 'werkzeug',
+        'platform', 'subprocess', 're', 'sqlite3',
+        'threading', 'logging', 'shutil', 'webbrowser',
+        'encodings', 'encodings.utf_8',
     ],
     hookspath=[],
     hooksconfig={},
@@ -41,27 +40,16 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='ToolBox',
+    name=APP_NAME,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=True,
+    console=False,  # Set to True for Windows/Linux console, False for windowed
     disable_windowed_traceback=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    strip=False,
-    upx=True,
-    upx_exclude=[],
-    name='ToolBox'
 )
