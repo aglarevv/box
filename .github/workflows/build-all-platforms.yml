@@ -1,0 +1,184 @@
+name: Build & Release Multi-Platform Executables
+
+# 触发条件：
+# 1. 普通push/PR（分支：main/master/develop）→ 仅构建
+# 2. 推送v*标签 → 构建 + 发布
+on:
+  push:
+    branches: [ main, master, develop ]
+    tags: ['v*']  # 标签推送触发（优先级更高）
+  pull_request:
+    branches: [ main, master, develop ]
+
+# 授予足够权限（发布Release需要）
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # ========== Linux 构建任务 ==========
+  build-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11']
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+    
+    - name: Test imports
+      run: |
+        python -c "import flask; print('Flask:', flask.__version__)"
+        python -c "import openpyxl; print('openpyxl:', openpyxl.__version__)"
+        python -c "import platform; print('Platform:', platform.system())"
+    
+    - name: Run syntax check
+      run: |
+        python -m py_compile main.py
+        python -m py_compile config.py
+        python -m py_compile app/__init__.py
+        python -m py_compile app/routes.py
+        python -m py_compile backend/modules/excel_reader.py
+        python -m py_compile backend/modules/sqlite_writer.py
+        python -m py_compile backend/modules/ip_ping.py
+    
+    - name: Build executable with PyInstaller
+      run: pyinstaller --onefile --add-data='templates:templates' --add-data='static:static' --name="toolbox-linux" main.py
+    
+    - name: Upload Linux executable (临时Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: toolbox-linux
+        path: dist/toolbox-linux
+        retention-days: 7
+
+  # ========== macOS 构建任务 ==========
+  build-macos:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        python-version: ['3.11']
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+    
+    - name: Test imports
+      run: |
+        python -c "import flask; print('Flask:', flask.__version__)"
+        python -c "import openpyxl; print('openpyxl:', openpyxl.__version__)"
+        python -c "import platform; print('Platform:', platform.system())"
+    
+    - name: Run syntax check
+      run: |
+        python -m py_compile main.py
+        python -m py_compile config.py
+        python -m py_compile app/__init__.py
+        python -m py_compile app/routes.py
+        python -m py_compile backend/modules/excel_reader.py
+        python -m py_compile backend/modules/sqlite_writer.py
+        python -m py_compile backend/modules/ip_ping.py
+    
+    - name: Build executable with PyInstaller
+      run: pyinstaller --onefile --windowed --add-data='templates:templates' --add-data='static:static' --name="toolbox-macos" main.py
+    
+    - name: Upload macOS executable (临时Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: toolbox-macos
+        path: dist/toolbox-macos
+        retention-days: 7
+
+  # ========== Windows 构建任务 ==========
+  build-windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ['3.11']
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+    
+    - name: Install dependencies
+      shell: pwsh
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+    
+    - name: Build executable with PyInstaller (with icon)
+      shell: pwsh
+      run: |
+        pyinstaller --onefile --windowed --icon=app.ico --add-data="templates;templates" --add-data="static;static" --name="toolbox-windows" main.py
+      continue-on-error: true
+    
+    - name: Build executable (fallback without icon)
+      if: failure()
+      shell: pwsh
+      run: |
+        pyinstaller --onefile --windowed --add-data="templates;templates" --add-data="static;static" --name="toolbox-windows" main.py
+    
+    - name: Upload Windows executable (临时Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: toolbox-windows
+        path: dist/toolbox-windows.exe
+        retention-days: 7
+
+  # ========== 发布到 GitHub Release（仅标签推送时执行） ==========
+  create-release:
+    # 触发条件：仅当推送v*标签时执行，且依赖三个平台构建完成
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts  # 所有产物下载到artifacts目录
+    
+      - name: Create Release & Upload Assets
+        uses: ncipollo/release-action@v3
+        with:
+          name: Release ${{ github.ref_name }}  # Release名称（如Release v1.0.0）
+          body: |
+            ## 多平台可执行文件发布
+            - Python版本: 3.11
+            - 构建时间: ${{ github.event.created_at }}
+            - 支持平台: Linux / macOS / Windows
+          token: ${{ secrets.GITHUB_TOKEN }}
+          draft: false
+          prerelease: false
+          allowUpdates: true
+          # 上传所有平台产物到Release
+          artifacts: |
+            ./artifacts/toolbox-linux/toolbox-linux
+            ./artifacts/toolbox-macos/toolbox-macos
+            ./artifacts/toolbox-windows/toolbox-windows.exe
