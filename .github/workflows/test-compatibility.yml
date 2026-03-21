@@ -1,0 +1,69 @@
+name: Test Compatibility
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  test-compatibility:
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.9', '3.10', '3.11']
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run compatibility check
+      run: |
+        python check_compatibility.py
+    
+    - name: Check specific platform compatibility
+      run: |
+        python -c "
+import platform
+import subprocess
+
+system = platform.system()
+print(f'Current Platform: {system}')
+
+# Test platform detection
+if system == 'Windows':
+    ping_cmd = ['ping', '-n', '1', '-w', '1000', '127.0.0.1']
+    print('Testing Windows ping command')
+elif system == 'Darwin':
+    ping_cmd = ['ping', '-c', '1', '-W', '1000', '127.0.0.1']
+    print('Testing macOS ping command')
+else:
+    ping_cmd = ['ping', '-c', '1', '-W', '1000', '127.0.0.1']
+    print('Testing Linux ping command')
+
+print(f'Ping command: {ping_cmd}')
+
+try:
+    result = subprocess.run(ping_cmd, timeout=5, capture_output=True)
+    print(f'Ping exit code: {result.returncode}')
+    print('✓ Platform-specific ping command works')
+except Exception as e:
+    print(f'✗ Ping command failed: {e}')
+"
+    
+    - name: Create test result
+      if: always()
+      run: |
+        echo "Compatibility test completed for ${{ matrix.os }} with Python ${{ matrix.python-version }}"

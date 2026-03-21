@@ -1,19 +1,24 @@
-# 配置文件：集中管理所有可配置项，便于后续拓展
+# ============================================================================》
+# 应用配置文件 - 集中管理所有可配置项
+# 用于：Web 服务、文件上传、数据库等参数配置
+# ============================================================================》
+
 import os
 
-# Web服务配置
-HOST = "127.0.0.1"
-PORT = 5000
-SECRET_KEY = "excel2sqlite_tool_2026"
-DEBUG = False  # 打包后设为False，减小体积
+# ======================== Web 服务配置 ========================
+HOST = "127.0.0.1"  # 服务监听地址
+PORT = 5000         # 服务监听端口
+SECRET_KEY = "excel2sqlite_tool_2026"  # Flask 会话密钥
+DEBUG = False       # 调试模式（打包后设为 False）
 
-# 文件上传配置
-UPLOAD_FOLDER = "temp_uploads"
-MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB上限
-ALLOWED_EXTENSIONS = {"xlsx"}
+# ======================== 文件上传配置 ========================
+UPLOAD_FOLDER = "temp_uploads"  # 临时文件上传目录
+MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 上传文件大小限制（16MB）
+ALLOWED_EXTENSIONS = {"xlsx"}   # 允许的文件扩展名
 
-# 临时文件清理：转换后自动删除上传的Excel
-CLEAN_UP_AFTER_CONVERT = True
+# ======================== 文件清理配置 ========================
+CLEAN_UP_AFTER_CONVERT = True  # 转换后自动删除临时文件
 
-# 创建临时目录
+# ======================== 初始化目录 ========================
+# 创建临时上传目录（不存在则创建）
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)

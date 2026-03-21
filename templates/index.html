@@ -4,34 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>乌尔里希工具箱</title>
-    <!-- 网页favicon图标 -->
+    <!-- 网页 favicon 图标 -->
     <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
-    <!-- 引入外部样式表 -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- 公共样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <!-- 首页样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/home.css') }}">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-    <!-- 顶部简单标题 -->
+    <!-- ======================== 页面头部 ======================== -->
     <div class="page-header">
-        <h1><img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" style="height: 80px; vertical-align: middle; margin-right: 12px;">乌尔里希工具箱
-        <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" style="height: 80px; vertical-align: top; margin-left: 12px;">
-    </h1>
+        <h1>
+            <img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" class="header-logo">
+            乌尔里希工具箱
+            <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" class="header-tool">
+        </h1>
         <p>高效 · 简洁 · 易用</p>
     </div>
 
-    <!-- 首页：新增分区标签栏 + 分组卡片 -->
+    <!-- ======================== 首页：分区标签栏 + 分组卡片 ======================== -->
     {% if page == 'home' %}
-        <!-- 新增分区标签栏 -->
+        <!-- 分区标签栏 -->
         <div class="function-tabs">
             <a href="{{ url_for('main.department', dept_type='pigeon') }}" class="function-tab function-tab-about">
                 <img src="{{ url_for('static', filename='assets/regardIcon.png') }}" alt="关于" style="height: 20px; vertical-align: middle; margin-right: 8px;">关于
             </a>
             <button class="function-tab active" data-tab="pigeon">
-                <img src="{{ url_for('static', filename='assets/pigeonIcon.png') }}" alt="鸽子屋" style="height: 20px; vertical-align: middle; margin-right: 8px;">鸽子屋</button>
+                <img src="{{ url_for('static', filename='assets/pigeonIcon.png') }}" alt="鸽子屋" style="height: 20px; vertical-align: middle; margin-right: 8px;">鸽子屋
+            </button>
             <button class="function-tab" data-tab="lapuls">
-                <img src="{{ url_for('static', filename='assets/lapulsIcon.png') }}" alt="拉普拉斯科算中心" style="height: 20px; vertical-align: middle; margin-right: 8px;">拉普拉斯科算中心</button>
+                <img src="{{ url_for('static', filename='assets/lapulsIcon.png') }}" alt="拉普拉斯科算中心" style="height: 20px; vertical-align: middle; margin-right: 8px;">拉普拉斯科算中心
+            </button>
             <button class="function-tab" data-tab="Lorentz">
-                <img src="{{ url_for('static', filename='assets/LorentzIcon.png') }}" alt="洛伦兹研究所" style="height: 20px; vertical-align: middle; margin-right: 8px;">洛伦兹研究所</button>
+                <img src="{{ url_for('static', filename='assets/LorentzIcon.png') }}" alt="洛伦兹研究所" style="height: 20px; vertical-align: middle; margin-right: 8px;">洛伦兹研究所
+            </button>
         </div>
 
         <!-- 卡片分组容器 -->
@@ -42,7 +51,14 @@
                     <div class="function-card card-blue">
                         <i class="fas fa-exchange-alt"></i>
                         <h2>Excel转SQLite</h2>
-                        <p>一键转换.xlsx文件至SQLite数据库</p>
+                        <p>一键转换 .xlsx 文件至 SQLite 数据库</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('main.batch_ping') }}">
+                    <div class="function-card card-green">
+                        <i class="fas fa-wifi"></i>
+                        <h2>批量Ping</h2>
+                        <p>批量检测 IP 地址在线状态</p>
                     </div>
                 </a>
             </div>
@@ -52,7 +68,7 @@
                 <div class="function-card card-green">
                     <i class="fas fa-search"></i>
                     <h2>数据查询</h2>
-                    <p>查询SQLite数据库中的数据（待开发）</p>
+                    <p>查询 SQLite 数据库中的数据（待开发）</p>
                 </div>
             </div>
 
@@ -61,22 +77,22 @@
                 <div class="function-card card-green">
                     <i class="fas fa-search"></i>
                     <h2>数据查询</h2>
-                    <p>查询SQLite数据库中的数据（待开发）</p>
+                    <p>查询 SQLite 数据库中的数据（待开发）</p>
                 </div>
                 <div class="function-card card-green">
                     <i class="fas fa-file-export"></i>
                     <h2>SQLite导出</h2>
-                    <p>导出SQLite数据为Excel/CSV（待开发）</p>
+                    <p>导出 SQLite 数据为 Excel/CSV（待开发）</p>
                 </div>
                 <div class="function-card card-purple">
                     <i class="fas fa-batch"></i>
                     <h2>批量处理</h2>
-                    <p>批量转换多个Excel文件（待开发）</p>
+                    <p>批量转换多个 Excel 文件（待开发）</p>
                 </div>
                 <div class="function-card card-blue">
                     <i class="fas fa-file-csv"></i>
                     <h2>CSV转SQLite</h2>
-                    <p>CSV文件一键转换至SQLite（待开发）</p>
+                    <p>CSV 文件一键转换至 SQLite（待开发）</p>
                 </div>
                 <div class="function-card card-purple">
                     <i class="fas fa-cog"></i>
@@ -88,112 +104,11 @@
                     <h2>转换日志</h2>
                     <p>查看历史转换记录（待开发）</p>
                 </div>
-                <div class="function-card card-purple">
-                    <i class="fas fa-history"></i>
-                    <h2>转换日志</h2>
-                    <p>查看历史转换记录（待开发）</p>
-                </div>
-                <div class="function-card card-purple">
-                    <i class="fas fa-history"></i>
-                    <h2>转换日志</h2>
-                    <p>查看历史转换记录（待开发）</p>
-                </div>
-                <div class="function-card card-purple">
-                    <i class="fas fa-history"></i>
-                    <h2>转换日志</h2>
-                    <p>查看历史转换记录（待开发）</p>
-                </div>
-                <div class="function-card card-purple">
-                    <i class="fas fa-history"></i>
-                    <h2>转换日志</h2>
-                    <p>查看历史转换记录（待开发）</p>
-                </div>
-                <div class="function-card card-purple">
-                    <i class="fas fa-history"></i>
-                    <h2>转换日志</h2>
-                    <p>查看历史转换记录（待开发）</p>
-                </div>
             </div>
         </div>
     {% endif %}
 
-    <!-- 功能页：Excel转SQLite（优化：进度条+统一下拉框+移除预览） -->
-    {% if page == 'convert' %}
-        <div class="function-container">
-            <!-- 功能页头部（仅标题+返回首页） -->
-            <div class="function-header">
-                <i class="fas fa-exchange-alt" style="color: #409eff;"></i>
-                <h2>Excel转SQLite</h2>
-                <a href="{{ url_for('main.index') }}">
-                    <i class="fas fa-home"></i> 返回首页
-                </a>
-            </div>
-
-            <!-- 提示信息 -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-              {% if messages %}
-                {% for category, msg in messages %}
-                  <div class="alert alert-{{ category }}">
-                      {% if category == 'success' %}
-                          <i class="fas fa-check-circle"></i>
-                      {% elif category == 'error' %}
-                          <i class="fas fa-exclamation-circle"></i>
-                      {% elif category == 'info' %}
-                          <i class="fas fa-info-circle"></i>
-                      {% endif %}
-                      <span>{{ msg }}</span>
-                  </div>
-                {% endfor %}
-              {% endif %}
-            {% endwith %}
-
-            <!-- 转换表单 -->
-            <form id="convertForm" method="POST" enctype="multipart/form-data" action="{{ url_for('main.excel_to_sqlite') }}">
-                <div class="form-group">
-                    <label class="form-label">选择Excel文件（.xlsx）：</label>
-                    <input type="file" class="form-control" name="excel_file" id="excelFile" accept=".xlsx" required>
-                </div>
-                <!-- sheet选择下拉框（样式统一） -->
-                <div class="form-group" id="sheetGroup" style="display: none;">
-                    <label class="form-label">选择要转换的Sheet：</label>
-                    <select class="form-control" name="sheet_name" id="sheetSelect" required>
-                        <option value="">请选择Sheet</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">SQLite表名：</label>
-                    <input type="text" class="form-control" name="table_name" placeholder="例如：data_table" required>
-                    <small id="tableNameHint" style="color: var(--text-placeholder); margin-top: 6px; display: none;">⚠️ 表名不能重复。如需追加数据，请使用不同的表名</small>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">SQLite文件名（含.db）：</label>
-                    <input type="text" class="form-control" name="sqlite_file" placeholder="例如：output.db" required>
-                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">文件将保存至工具根目录</small>
-                </div>
-                
-                <!-- 替换loading为进度条 -->
-                <div class="progress-box" id="progressBox">
-                    <progress value="0" max="100" id="progress"></progress>
-                    <div class="progress-text">正在转换，请稍候...</div>
-                </div>
-
-                <button type="submit" class="btn" id="submitBtn">
-                    <i class="fas fa-exchange-alt"></i> 开始转换
-                </button>
-            </form>
-
-            <!-- 下载区域（移除预览，仅保留下载） -->
-            {% if sqlite_file %}
-                <div class="download-bar">
-                    <a href="{{ url_for('main.download_file', filename=sqlite_file) }}" class="btn btn-success">
-                        <i class="fas fa-download"></i> 下载SQLite文件
-                    </a>
-                </div>
-            {% endif %}
-        </div>
-    {% endif %}
-
-    <!-- 人事处页面 -->
+    <!-- ======================== 部门/关于页面 ======================== -->
     {% if page == 'department' %}
         <div class="department-content">
             <div class="department-header">
@@ -219,7 +134,8 @@
             </div>
         </div>
     {% endif %}
-    <!-- 引入外部JavaScript -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- 首页 JavaScript 脚本 -->
+    <script src="{{ url_for('static', filename='js/modules/home.js') }}"></script>
 </body>
 </html>

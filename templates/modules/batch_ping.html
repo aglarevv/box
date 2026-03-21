@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量Ping - 乌尔里希工具箱</title>
+    <!-- 网页 favicon 图标 -->
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <!-- 公共样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <!-- 此模块样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/batch_ping.css') }}">
+</head>
+<body>
+    <!-- ======================== 页面头部 ======================== -->
+    <div class="page-header">
+        <h1>
+            <img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" class="header-logo">
+            乌尔里希工具箱
+            <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" class="header-tool">
+        </h1>
+        <p>高效 · 简洁 · 易用</p>
+    </div>
+
+    <!-- ======================== 功能模块容器 ======================== -->
+    <div class="function-container">
+        <!-- 功能页头部（标题 + 返回首页） -->
+        <div class="function-header">
+            <i class="fas fa-wifi" style="color: #67c23a;"></i>
+            <h2>批量Ping</h2>
+            <a href="{{ url_for('main.index') }}">
+                <i class="fas fa-home"></i> 返回首页
+            </a>
+        </div>
+
+        <!-- ======================== 提示信息 ======================== -->
+        <div id="alertContainer"></div>
+
+        <!-- ======================== 批量 Ping 表单 ======================== -->
+        <form id="pingForm" enctype="multipart/form-data">
+            <!-- 输入方式选择标签 -->
+            <div class="input-mode-tabs">
+                <button type="button" class="input-mode-tab active" data-mode="file">
+                    <i class="fas fa-upload"></i> 上传文件
+                </button>
+                <button type="button" class="input-mode-tab" data-mode="text">
+                    <i class="fas fa-keyboard"></i> 直接输入
+                </button>
+            </div>
+
+            <!-- 文件上传模式 -->
+            <div class="input-mode-content active" id="fileMode">
+                <div class="form-group">
+                    <label class="form-label">上传 IP 列表文件（.txt）：</label>
+                    <input type="file" class="form-control" name="ip_file" id="ipFile" accept=".txt">
+                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                        支持格式：每行一个 IP 地址，也支持混合其他内容（会自动提取 IP）
+                    </small>
+                </div>
+            </div>
+
+            <!-- 直接输入模式 -->
+            <div class="input-mode-content" id="textMode">
+                <div class="form-group">
+                    <label class="form-label">直接输入 IP 地址：</label>
+                    <textarea class="form-control" name="ip_text" id="ipText" rows="6" placeholder="示例：&#10;192.168.1.1&#10;10.0.0.1&#10;8.8.8.8&#10;&#10;每行一个 IP，也可混合其他内容自动提取"></textarea>
+                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                        💡 可直接粘贴包含 IP 的文本内容，工具会自动提取有效 IP 地址
+                    </small>
+                </div>
+            </div>
+
+            <!-- 设置超时时间 -->
+            <div class="form-group">
+                <label class="form-label">Ping 超时时间（秒）：</label>
+                <input type="number" class="form-control" name="timeout" id="timeoutInput" value="1" min="1" max="60" required>
+            </div>
+
+            <!-- Ping 进度条 -->
+            <div class="progress-box" id="progressBox" style="display: none;">
+                <div class="progress-info">
+                    <span id="progressText">准备 Ping...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <progress value="0" max="100" id="progress"></progress>
+                <div id="resultSummary" style="margin-top: 12px; font-size: 13px; color: var(--text-secondary);"></div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-play"></i> 开始 Ping
+            </button>
+        </form>
+
+        <!-- ======================== 结果显示区域 ======================== -->
+        <div id="resultsContainer" style="display: none; margin-top: 30px;">
+            <!-- 在线 IP 列表 -->
+            <div class="results-section">
+                <h3 class="results-title">
+                    <i class="fas fa-check-circle" style="color: #67c23a;"></i>
+                    在线 IP（<span id="onlineCount">0</span>）
+                </h3>
+                <div class="results-content">
+                    <textarea id="onlineIps" class="results-textarea" readonly></textarea>
+                    <button type="button" class="btn-copy" data-target="onlineIps">
+                        <i class="fas fa-copy"></i> 复制
+                    </button>
+                </div>
+            </div>
+
+            <!-- 离线 IP 列表 -->
+            <div class="results-section">
+                <h3 class="results-title">
+                    <i class="fas fa-times-circle" style="color: #f56c6c;"></i>
+                    离线 IP（<span id="offlineCount">0</span>）
+                </h3>
+                <div class="results-content">
+                    <textarea id="offlineIps" class="results-textarea" readonly></textarea>
+                    <button type="button" class="btn-copy" data-target="offlineIps">
+                        <i class="fas fa-copy"></i> 复制
+                    </button>
+                </div>
+            </div>
+
+            <!-- 下载结果文件 -->
+            <div class="download-bar">
+                <a href="#" id="downloadResultBtn" class="btn btn-success" style="display: none;">
+                    <i class="fas fa-download"></i> 下载结果报告
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 此模块 JavaScript 脚本 -->
+    <script src="{{ url_for('static', filename='js/modules/batch_ping.js') }}"></script>
+</body>
+</html>

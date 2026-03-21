@@ -1,0 +1,141 @@
+/* ========================================================================== */
+/* 批量 Ping 模块特有样式 */
+/* 用于：Ping 检测功能页面的样式扩展 */
+/* ========================================================================== */
+
+/* ======================== 输入模式标签样式 ======================== */
+.input-mode-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 8px;
+}
+
+.input-mode-tab {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.input-mode-tab.active {
+    background: #e8f4f8;
+    color: #409eff;
+    border: 1px solid #d1e9f1;
+}
+
+.input-mode-tab:hover:not(.active) {
+    color: #409eff;
+}
+
+/* 输入模式内容 */
+.input-mode-content {
+    display: none;
+}
+
+.input-mode-content.active {
+    display: block;
+}
+
+/* ======================== 结果显示区域样式 ======================== */
+.results-section {
+    margin-bottom: 30px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--border-light);
+}
+
+/* 结果标题 */
+.results-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.results-title i {
+    font-size: 18px;
+}
+
+/* 结果内容容器 */
+.results-content {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+/* 结果文本框 */
+.results-textarea {
+    flex: 1;
+    min-height: 200px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Monaco', 'Courier New', monospace;
+    color: var(--text-main);
+    resize: vertical;
+    background-color: white;
+}
+
+.results-textarea:focus {
+    outline: none;
+    border-color: #409eff;
+    box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.1);
+}
+
+/* 复制按钮 */
+.btn-copy {
+    padding: 12px 16px;
+    background-color: #409eff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    min-width: 80px;
+}
+
+.btn-copy:hover {
+    background-color: #66b1ff;
+    transform: translateY(-2px);
+}
+
+.btn-copy i {
+    font-size: 16px;
+}
+
+/* ======================== 结果统计信息样式 ======================== */
+#resultSummary {
+    padding: 12px;
+    background-color: white;
+    border-radius: 6px;
+    text-align: center;
+}
+
+#resultSummary span {
+    font-weight: 600;
+    color: #409eff;
+    margin: 0 8px;
+}

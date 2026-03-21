@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel转SQLite - 乌尔里希工具箱</title>
+    <!-- 网页 favicon 图标 -->
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <!-- 公共样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <!-- 此模块样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/excel_convert.css') }}">
+</head>
+<body>
+    <!-- ======================== 页面头部 ======================== -->
+    <div class="page-header">
+        <h1>
+            <img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" class="header-logo">
+            乌尔里希工具箱
+            <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" class="header-tool">
+        </h1>
+        <p>高效 · 简洁 · 易用</p>
+    </div>
+
+    <!-- ======================== 功能模块容器 ======================== -->
+    <div class="function-container">
+        <!-- 功能页头部（标题 + 返回首页） -->
+        <div class="function-header">
+            <i class="fas fa-exchange-alt" style="color: #409eff;"></i>
+            <h2>Excel转SQLite</h2>
+            <a href="{{ url_for('main.index') }}">
+                <i class="fas fa-home"></i> 返回首页
+            </a>
+        </div>
+
+        <!-- ======================== 提示信息 ======================== -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">
+                  {% if category == 'success' %}
+                      <i class="fas fa-check-circle"></i>
+                  {% elif category == 'error' %}
+                      <i class="fas fa-exclamation-circle"></i>
+                  {% elif category == 'info' %}
+                      <i class="fas fa-info-circle"></i>
+                  {% endif %}
+                  <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- ======================== 转换表单 ======================== -->
+        <form id="convertForm" method="POST" enctype="multipart/form-data" action="{{ url_for('main.excel_to_sqlite') }}">
+            <!-- 选择 Excel 文件 -->
+            <div class="form-group">
+                <label class="form-label">选择 Excel 文件（.xlsx）：</label>
+                <input type="file" class="form-control" name="excel_file" id="excelFile" accept=".xlsx" required>
+            </div>
+
+            <!-- 选择 Sheet 下拉框 -->
+            <div class="form-group" id="sheetGroup" style="display: none;">
+                <label class="form-label">选择要转换的 Sheet：</label>
+                <select class="form-control" name="sheet_name" id="sheetSelect" required>
+                    <option value="">请选择 Sheet</option>
+                </select>
+            </div>
+
+            <!-- 输入表名 -->
+            <div class="form-group">
+                <label class="form-label">SQLite 表名：</label>
+                <input type="text" class="form-control" name="table_name" placeholder="例如：data_table" required>
+                <small id="tableNameHint" style="color: var(--text-placeholder); margin-top: 6px; display: none;">
+                    ⚠️ 表名不能重复。如需追加数据，请使用不同的表名
+                </small>
+            </div>
+
+            <!-- 输入数据库文件名 -->
+            <div class="form-group">
+                <label class="form-label">SQLite 文件名（含 .db）：</label>
+                <input type="text" class="form-control" name="sqlite_file" placeholder="例如：output.db" required>
+                <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                    文件将保存至工具根目录
+                </small>
+            </div>
+            
+            <!-- 转换进度条 -->
+            <div class="progress-box" id="progressBox">
+                <progress value="0" max="100" id="progress"></progress>
+                <div class="progress-text">正在转换，请稍候...</div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-exchange-alt"></i> 开始转换
+            </button>
+        </form>
+
+        <!-- ======================== 下载区域 ======================== -->
+        {% if sqlite_file %}
+            <div class="download-bar">
+                <a href="{{ url_for('main.download_file', filename=sqlite_file) }}" class="btn btn-success">
+                    <i class="fas fa-download"></i> 下载 SQLite 文件
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 此模块 JavaScript 脚本 -->
+    <script src="{{ url_for('static', filename='js/modules/excel_convert.js') }}"></script>
+</body>
+</html>

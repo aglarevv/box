@@ -1,5 +1,67 @@
+# Python 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+
+# Pip 缓存
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller 构建文件
+*.manifest
+Excel2SQLite.exe.spec
 build/
 dist/
+*.exe
+*.app
+
+# 编译器缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDE 配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 项目特定文件
+temp_uploads/
+*.db
+*.sqlite3
+*.sqlite
+.env
+config.local.py
+
+# 开发文档
 FIX_BLUEPRINT_ROUTES.md
 REFACTOR_SUMMARY.md
-Excel2SQLite.exe.spec
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.bak
+*.backup
+
+# OS 特定文件
+Thumbs.db
+*.DS_Store

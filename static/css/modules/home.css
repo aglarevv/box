@@ -1,0 +1,239 @@
+/* ========================================================================== */
+/* 首页模块特有样式 */
+/* 用于：首页分区标签栏、卡片布局等 */
+/* ========================================================================== */
+
+/* ======================== 分区标签栏样式 ======================== */
+.function-tabs {
+    max-width: 800px;
+    margin: 0 auto 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 8px;
+    width: 100%;
+}
+
+.function-tab {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.function-tab.active {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-color);
+    border: 1px solid var(--tab-border);
+}
+
+.function-tab:hover:not(.active) {
+    color: var(--tab-active-color);
+}
+
+/* ======================== 卡片容器样式 ======================== */
+.function-container-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.function-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    padding: 20px 0;
+    display: none;
+}
+
+.function-cards.active {
+    display: grid;
+}
+
+/* 功能卡片样式 */
+.function-card {
+    background-color: white;
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+    border: 1px solid var(--border-light);
+}
+
+.function-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-md);
+}
+
+.card-blue {
+    background-color: var(--card-blue);
+    border-color: #d1e9f1;
+}
+
+.card-blue:hover {
+    background-color: var(--card-blue-hover);
+}
+
+.card-green {
+    background-color: var(--card-green);
+    border-color: #e1f3d8;
+}
+
+.card-green:hover {
+    background-color: var(--card-green-hover);
+}
+
+.card-purple {
+    background-color: var(--card-purple);
+    border-color: #ebe6ff;
+}
+
+.card-purple:hover {
+    background-color: var(--card-purple-hover);
+}
+
+.function-card i {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #409eff;
+}
+
+.card-green i {
+    color: #67c23a;
+}
+
+.card-purple i {
+    color: #909399;
+}
+
+.function-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text-main);
+}
+
+.function-card p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* ======================== 关于/部门页面样式 ======================== */
+.department-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.department-header {
+    margin-bottom: 30px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 8px 16px;
+    color: #409eff;
+    background-color: transparent;
+    border: 1px solid #409eff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.back-button:hover {
+    background-color: #409eff;
+    color: white;
+}
+
+.department-body {
+    background-color: white;
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+}
+
+.department-image {
+    flex: 0 0 200px;
+}
+
+.department-image img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.department-staff {
+    flex: 1;
+}
+
+.department-staff h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    color: var(--text-main);
+}
+
+.staff-card {
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.staff-card:last-child {
+    border-bottom: none;
+}
+
+.staff-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.staff-title {
+    font-size: 14px;
+    color: #409eff;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.staff-info {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+/* ======================== 响应式设计 ======================== */
+@media (max-width: 768px) {
+    .department-body {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .department-image {
+        flex: 1;
+        width: 100%;
+    }
+    
+    .function-tabs {
+        flex-wrap: wrap;
+    }
+    
+    .function-tab {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
