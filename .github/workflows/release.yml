@@ -5,12 +5,24 @@ on:
     tags:
       - 'v*'
 
+# 核心：授予 GITHUB_TOKEN 足够的权限（解决 403 错误）
+permissions:
+  contents: write  # 允许创建/修改 Release、推送标签等
+  packages: write  # 可选，若需上传包到 GitHub Packages 则加
+
 jobs:
   create-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: ncipollo/release-action@v1
+      - uses: actions/checkout@v4  # 升级到最新版，兼容性更好
+      
+      # 修正参数：title → name，补充必要配置
+      - uses: ncipollo/release-action@v3  # 升级到 v3 版（v1 过旧，bug 多）
         with:
+          name: Release ${{ github.ref_name }}  # 替换 title 为 name（有效参数）
           artifactErrorsFailBuild: true
-          title: Release ${{ github.ref_name }}
+          body: "Automatically created release for tag ${{ github.ref_name }}"  # 可选：Release 描述
+          token: ${{ secrets.GITHUB_TOKEN }}  # 显式指定令牌（解决权限问题）
+          draft: false  # 直接发布（非草稿）
+          prerelease: false  # 正式版（非预发布）
+          allowUpdates: true  # 可选：允许更新已存在的 Release
