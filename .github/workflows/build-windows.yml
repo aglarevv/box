@@ -11,10 +11,10 @@ jobs:
     runs-on: windows-latest
     strategy:
       matrix:
-        python-version: ['3.9', '3.10', '3.11']
+        python-version: ['3.11']
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v4
@@ -32,14 +32,14 @@ jobs:
     - name: Build executable with PyInstaller
       shell: pwsh
       run: |
-        pyinstaller --onefile --windowed --icon=tank.png --name="ToolBox" main.py
+        pyinstaller --onefile --windowed --icon=app.ico --add-data="templates;templates" --add-data="static;static" --name="ToolBox" main.py
       continue-on-error: true
     
     - name: Build executable (fallback without icon)
       if: failure()
       shell: pwsh
       run: |
-        pyinstaller --onefile --windowed --name="ToolBox" main.py
+        pyinstaller --onefile --windowed --add-data="templates;templates" --add-data="static;static" --name="ToolBox" main.py
     
     - name: Upload Windows executable
       uses: actions/upload-artifact@v4
