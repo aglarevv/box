@@ -17,6 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from backend.modules.excel_reader import allowed_file, read_excel_to_list, get_excel_sheet_names
 from backend.modules.sqlite_writer import write_to_sqlite
 from backend.modules.ip_ping import extract_ips_from_file, ping_ip, write_result_to_file
+from backend.modules.excel_sorter import sort_excel_file, sort_pasted_data, parse_pasted_data
+from backend.modules.port_parser import process_port_data
+from backend.modules.hj import process_arp_data
+from backend.modules.hj import process_arp_data
 
 # ======================== 蓝图创建 ========================
 main_bp = Blueprint('main', __name__)  # 主蓝图（处理所有业务逻辑）
@@ -160,6 +164,199 @@ def batch_ping():
     return render_template('modules/batch_ping.html')
 
 
+@main_bp.route('/excel-sort', methods=['GET', 'POST'])
+def excel_sort():
+    """
+    Excel 排序功能页面
+    
+    GET：显示排序页面
+    POST：处理排序请求
+    
+    返回值：
+        str: 渲染后的 HTML 页面
+    """
+    result = None
+    headers = []
+    data = []
+
+    if request.method == 'POST':
+        try:
+            sort_type = request.form.get('sort_type')
+            sort_columns = request.form.getlist('sort_columns')
+            ascending = request.form.get('ascending', 'true') == 'true'
+
+            # 转换列索引为整数
+            sort_columns = [int(col) for col in sort_columns if col.isdigit()]
+
+            if sort_type == 'upload':
+                # 文件上传排序
+                file = request.files.get('excel_file')
+                sheet_name = request.form.get('sheet_name', '').strip()
+
+                if not file or not allowed_file(file.filename):
+                    flash('请选择有效的 Excel 文件', 'error')
+                    return redirect(url_for('main.excel_sort'))
+
+                if not sheet_name:
+                    flash('请选择 Sheet', 'error')
+                    return redirect(url_for('main.excel_sort'))
+
+                # 保存临时文件
+                file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], file.filename)
+                file.save(file_path)
+
+                try:
+                    headers, data = sort_excel_file(file_path, sheet_name, sort_columns, ascending)
+                    result = 'success'
+                finally:
+                    if os.path.exists(file_path):
+                        os.remove(file_path)
+
+            elif sort_type == 'paste':
+                # 粘贴内容排序
+                pasted_data = request.form.get('pasted_data', '').strip()
+
+                if not pasted_data:
+                    flash('请输入要排序的数据', 'error')
+                    return redirect(url_for('main.excel_sort'))
+
+                result_data = sort_pasted_data(pasted_data, sort_columns, ascending)
+                if result_data:
+                    headers, data = result_data
+                    result = 'success'
+                else:
+                    flash('数据格式不正确，请检查粘贴的内容', 'error')
+                    return redirect(url_for('main.excel_sort'))
+
+            else:
+                flash('请选择排序方式', 'error')
+                return redirect(url_for('main.excel_sort'))
+
+        except Exception as e:
+            flash(f'排序失败：{str(e)}', 'error')
+
+    return render_template('modules/excel_sort.html', result=result, headers=headers, data=data)
+
+
+@main_bp.route('/port-parser', methods=['GET', 'POST'])
+def port_parser():
+    """
+    端口信息解析功能页面
+
+    GET：显示解析页面
+    POST：处理解析请求
+
+    返回值：
+        str: 渲染后的 HTML 页面
+    """
+    result = None
+    headers = []
+    data = []
+
+    if request.method == 'POST':
+        try:
+            source_type = request.form.get('source_type')
+            selected_columns = request.form.getlist('columns')
+
+            if not selected_columns:
+                flash('请至少选择一个数据列', 'error')
+                return redirect(url_for('main.port_parser'))
+
+            if source_type == 'text':
+                # 直接输入文本
+                text_content = request.form.get('text_content', '').strip()
+                if not text_content:
+                    flash('请输入端口信息文本', 'error')
+                    return redirect(url_for('main.port_parser'))
+
+                headers, data = process_port_data('text', text_content, selected_columns)
+                result = 'success'
+
+            elif source_type == 'file':
+                # 文件上传
+                file = request.files.get('port_file')
+                if not file or not file.filename.endswith('.txt'):
+                    flash('请选择有效的TXT文件', 'error')
+                    return redirect(url_for('main.port_parser'))
+
+                # 保存临时文件
+                file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], file.filename)
+                file.save(file_path)
+
+                try:
+                    headers, data = process_port_data('file', file_path, selected_columns)
+                    result = 'success'
+                finally:
+                    if os.path.exists(file_path):
+                        os.remove(file_path)
+
+            else:
+                flash('请选择数据来源方式', 'error')
+                return redirect(url_for('main.port_parser'))
+
+        except Exception as e:
+            flash(f'解析失败：{str(e)}', 'error')
+
+    return render_template('modules/port_parser.html', result=result, headers=headers, data=data)
+
+
+@main_bp.route('/hj', methods=['GET', 'POST'])
+def hj():
+    """
+    ARP 信息解析功能页面
+
+    GET：显示解析页面
+    POST：处理解析请求
+
+    返回值：
+        str: 渲染后的 HTML 页面
+    """
+    result = None
+    headers = []
+    data = []
+
+    if request.method == 'POST':
+        try:
+            source_type = request.form.get('source_type')
+
+            if source_type == 'text':
+                # 直接输入文本
+                text_content = request.form.get('text_content', '').strip()
+                if not text_content:
+                    flash('请输入 ARP 信息文本', 'error')
+                    return redirect(url_for('main.hj'))
+
+                headers, data = process_arp_data('text', text_content)
+                result = 'success'
+
+            elif source_type == 'file':
+                # 文件上传
+                file = request.files.get('arp_file')
+                if not file or not file.filename.endswith('.txt'):
+                    flash('请选择有效的TXT文件', 'error')
+                    return redirect(url_for('main.hj'))
+
+                # 保存临时文件
+                file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], file.filename)
+                file.save(file_path)
+
+                try:
+                    headers, data = process_arp_data('file', file_path)
+                    result = 'success'
+                finally:
+                    if os.path.exists(file_path):
+                        os.remove(file_path)
+
+            else:
+                flash('请选择数据来源方式', 'error')
+                return redirect(url_for('main.hj'))
+
+        except Exception as e:
+            flash(f'解析失败：{str(e)}', 'error')
+
+    return render_template('modules/hj.html', result=result, headers=headers, data=data)
+
+
 @main_bp.route('/download/<filename>')
 def download_file(filename):
     """
@@ -227,6 +424,77 @@ def get_sheet_names():
     
     except Exception as e:
         return jsonify({"code": 1, "msg": f"获取 sheet 失败：{str(e)}"}), 500
+
+
+@main_bp.route('/get-sort-sheet-names', methods=['POST'])
+def get_sort_sheet_names():
+    """
+    获取 Excel 文件的 Sheet 列表（用于排序页面）
+    
+    请求体：
+        excel_file (file): Excel 文件
+        
+    返回值：
+        JSON: {"code": 0, "data": [sheet_names]} 或错误信息
+    """
+    try:
+        # 获取上传的文件
+        file = request.files['excel_file']
+        if not file or not allowed_file(file.filename):
+            return jsonify({"code": 1, "msg": "请选择有效的 Excel 文件"}), 400
+        
+        # 保存临时文件
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(file_path)
+        
+        try:
+            # 获取 sheet 名称列表
+            sheet_names = get_excel_sheet_names(file_path)
+            return jsonify({"code": 0, "data": sheet_names}), 200
+        finally:
+            # 清理临时文件
+            if os.path.exists(file_path):
+                os.remove(file_path)
+    
+    except Exception as e:
+        return jsonify({"code": 1, "msg": f"获取 sheet 失败：{str(e)}"}), 500
+
+
+@main_bp.route('/get-excel-headers', methods=['POST'])
+def get_excel_headers():
+    """
+    获取 Excel 文件指定 sheet 的表头
+    
+    请求体：
+        excel_file (file): Excel 文件
+        sheet_name (str): sheet 名称
+        
+    返回值:
+        JSON: {"code": 0, "data": [headers]} 或错误信息
+    """
+    try:
+        file = request.files.get('excel_file')
+        sheet_name = request.form.get('sheet_name', '').strip()
+
+        if not file or not allowed_file(file.filename):
+            return jsonify({"code": 1, "msg": "请选择有效的 Excel 文件"}), 400
+
+        if not sheet_name:
+            return jsonify({"code": 1, "msg": "请选择 Sheet"}), 400
+
+        # 保存临时文件
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(file_path)
+
+        try:
+            headers, _, _ = read_excel_to_list(file_path, sheet_name)
+            return jsonify({"code": 0, "data": headers}), 200
+        finally:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+
+    except Exception as e:
+        return jsonify({"code": 1, "msg": f"获取表头失败：{str(e)}"}), 500
 
 
 # ============ Ping 功能 API ============

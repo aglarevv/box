@@ -1,0 +1,906 @@
+/* ===================== Oracle 检查模块样式 ===================== */
+
+/* Oracle 检查容器 */
+.oracle-container {
+    padding: 20px;
+}
+
+/* 功能描述 */
+.oracle-description {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+.oracle-description strong {
+    color: #333;
+}
+
+/* ===================== 工具栏 ===================== */
+.oracle-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.oracle-toolbar .btn-link {
+    color: #667eea;
+    text-decoration: none;
+    padding: 0 !important;
+    width: auto !important;
+    justify-content: flex-start !important;
+    display: inline-flex;
+}
+
+.oracle-toolbar .btn-link:hover {
+    text-decoration: underline;
+}
+
+/* ===================== Oracle 内容布局 ===================== */
+.oracle-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 600px;
+}
+
+.oracle-form-panel,
+.oracle-result-panel {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ===================== 表单样式 ===================== */
+fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+legend {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 15px;
+    padding: 0;
+    width: 100%;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #333;
+    font-size: 13px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    background: white;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* ===================== 按钮样式 ===================== */
+.form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn:not(.btn-link) {
+    width: 100%;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5568d3;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+}
+
+/* ===================== 进度显示 ===================== */
+.oracle-progress {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.progress-spinner {
+    margin-bottom: 20px;
+}
+
+.spinner {
+    border: 4px solid #f0f0f0;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { 
+        transform: rotate(0deg); 
+    }
+    100% { 
+        transform: rotate(360deg); 
+    }
+}
+
+#progressText {
+    margin: 20px 0 10px;
+    color: #666;
+    font-size: 14px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-percent {
+    color: #999;
+    font-size: 12px;
+    margin: 10px 0 0;
+}
+
+/* ===================== 结果显示 ===================== */
+.status-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 4px solid #28a745;
+}
+
+.status-card.status-normal {
+    background: #f0f8f5;
+    border-left-color: #28a745;
+}
+
+.status-card.status-warning {
+    background: #fffbf0;
+    border-left-color: #ffc107;
+}
+
+.status-card.status-critical {
+    background: #ffe0e0;
+    border-left-color: #dc3545;
+}
+
+.status-icon {
+    font-size: 32px;
+}
+
+.status-card.status-normal .status-icon {
+    color: #28a745;
+}
+
+.status-card.status-warning .status-icon {
+    color: #ffc107;
+}
+
+.status-card.status-critical .status-icon {
+    color: #dc3545;
+}
+
+.status-info h3 {
+    margin: 0 0 5px;
+    color: #333;
+    font-size: 16px;
+}
+
+.status-info p {
+    margin: 0;
+    color: #666;
+    font-size: 13px;
+}
+
+/* ===================== 统计网格 ===================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #f5f7fa;
+    border-radius: 6px;
+    border-left: 3px solid #667eea;
+}
+
+.stat-icon {
+    font-size: 20px;
+    color: #667eea;
+}
+
+.stat-info {
+    flex: 1;
+}
+
+.stat-label {
+    margin: 0;
+    font-size: 12px;
+    color: #999;
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* ===================== 告警列表 ===================== */
+.alarms-list {
+    background: #ffe0e0;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.alarms-list h4 {
+    margin: 0 0 10px;
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.alarms-list ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.alarms-list li {
+    color: #dc3545;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+/* ===================== 空状态 ===================== */
+.oracle-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+.empty-icon i {
+    color: #ddd;
+}
+
+.oracle-empty p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ===================== 模态框样式 ===================== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.modal-lg {
+    max-width: 900px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+    text-align: right;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* ===================== 模板选项卡 ===================== */
+.template-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-btn {
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #999;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: #333;
+}
+
+.tab-btn.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+}
+
+/* ===================== 模板列表 ===================== */
+.template-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.template-item {
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.template-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.template-item.active {
+    background: #f0f4ff;
+    border-color: #667eea;
+}
+
+.template-item-name {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.template-item-desc {
+    font-size: 12px;
+    color: #999;
+    margin: 0;
+}
+
+.template-item-key {
+    font-size: 11px;
+    color: #bbb;
+    margin-top: 5px;
+    font-family: monospace;
+}
+
+/* ===================== 模式切换按钮 ===================== */
+.mode-btn {
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.mode-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.mode-btn-active {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+}
+
+/* ===================== 模板选择器 ===================== */
+.template-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-small {
+    padding: 6px 10px;
+    font-size: 12px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #667eea;
+}
+
+.btn-small:hover {
+    color: #5568d3;
+    text-decoration: underline;
+}
+
+.template-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.template-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+}
+
+.template-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.template-checkbox:hover {
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 3px;
+}
+
+/* ===================== 批量检查界面 ===================== */
+.batch-databases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.batch-database-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.batch-db-inputs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    flex: 1;
+}
+
+.batch-db-inputs input {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.batch-db-inputs input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+.btn-remove {
+    padding: 6px 10px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s ease;
+}
+
+.btn-remove:hover {
+    background: #c82333;
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+}
+
+/* ===================== 批量检查结果 ===================== */
+.batch-check-result {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.batch-result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 20px;
+}
+
+.batch-result-header h3 {
+    margin: 0;
+    color: #333;
+    font-size: 16px;
+}
+
+.batch-result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.batch-result-items {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.batch-result-item {
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.batch-result-success {
+    background: #f0f8f5;
+    border-color: #28a745;
+}
+
+.batch-result-failed {
+    background: #ffe0e0;
+    border-color: #dc3545;
+}
+
+.batch-result-item-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.batch-result-item-header i {
+    font-size: 16px;
+}
+
+.batch-result-success .batch-result-item-header i {
+    color: #28a745;
+}
+
+.batch-result-failed .batch-result-item-header i {
+    color: #dc3545;
+}
+
+.batch-result-time {
+    font-size: 11px;
+    color: #999;
+    margin-left: auto;
+}
+
+.batch-result-item p {
+    margin: 0 0 8px;
+    color: #666;
+}
+
+.link-download {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.link-download:hover {
+    text-decoration: underline;
+}
+
+.batch-result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* ===================== 批量下载对话框 ===================== */
+.batch-reports-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 15px 0;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.batch-report-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.batch-report-item:hover {
+    background: white;
+    border-radius: 3px;
+}
+
+.batch-report-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* ===================== 响应式设计 ===================== */
+@media (max-width: 1024px) {
+    .oracle-content {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .template-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .oracle-container {
+        padding: 15px;
+    }
+    
+    .oracle-content {
+        gap: 15px;
+    }
+    
+    .oracle-form-panel,
+    .oracle-result-panel {
+        padding: 15px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .result-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        width: 95%;
+        max-height: 95vh;
+    }
+    
+    .oracle-toolbar {
+        flex-wrap: wrap;
+    }
+    
+    .batch-db-inputs {
+        grid-template-columns: 1fr;
+    }
+    
+    .batch-database-item {
+        flex-direction: column;
+    }
+    
+    .batch-result-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .batch-result-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .oracle-container {
+        padding: 10px;
+    }
+    
+    .oracle-form-panel,
+    .oracle-result-panel {
+        padding: 12px;
+    }
+    
+    legend {
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+    
+    .form-group label {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+    
+    .form-group input,
+    .form-group select {
+        padding: 8px;
+        font-size: 13px;
+    }
+    
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    
+    .stat-value {
+        font-size: 16px;
+    }
+    
+    .status-info h3 {
+        font-size: 14px;
+    }
+}

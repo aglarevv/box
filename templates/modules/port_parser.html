@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>端口信息解析 - 乌尔里希工具箱</title>
+    <!-- 网页 favicon 图标 -->
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <!-- 公共样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <!-- 此模块样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/port_parser.css') }}">
+</head>
+<body>
+    <!-- ======================== 页面头部 ======================== -->
+    <div class="page-header">
+        <h1>
+            <img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" class="header-logo">
+            乌尔里希工具箱
+            <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" class="header-tool">
+        </h1>
+        <p>高效 · 简洁 · 易用</p>
+    </div>
+
+    <!-- ======================== 功能模块容器 ======================== -->
+    <div class="function-container">
+        <!-- 功能页头部（标题 + 返回首页） -->
+        <div class="function-header">
+            <i class="fas fa-network-wired" style="color: #409eff;"></i>
+            <h2>端口信息解析</h2>
+            <a href="{{ url_for('main.index') }}">
+                <i class="fas fa-home"></i> 返回首页
+            </a>
+        </div>
+
+        <!-- ======================== 提示信息 ======================== -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">
+                  {% if category == 'success' %}
+                      <i class="fas fa-check-circle"></i>
+                  {% elif category == 'error' %}
+                      <i class="fas fa-exclamation-circle"></i>
+                  {% elif category == 'info' %}
+                      <i class="fas fa-info-circle"></i>
+                  {% endif %}
+                  <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- ======================== 解析表单 ======================== -->
+        <form id="parserForm" method="POST" enctype="multipart/form-data" action="{{ url_for('main.port_parser') }}">
+            <!-- 数据来源选择 -->
+            <div class="form-group">
+                <label class="form-label">数据来源：</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="source_type" value="text" checked> 直接输入
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="source_type" value="file"> 上传文件
+                    </label>
+                </div>
+            </div>
+
+            <!-- 直接输入区域 -->
+            <div id="textInputSection">
+                <div class="form-group">
+                    <label class="form-label">端口信息文本：</label>
+                    <textarea class="form-control" name="text_content" id="textContent" rows="15" placeholder="请粘贴交换机端口信息文本内容...
+
+示例格式：
+Port      Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1                      connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2                      notconnect   1          auto   auto 10/100/1000BaseTX
+
+Vlan    Mac Address       Type        Ports
+10      0001.2345.6789    DYNAMIC     Gi1/0/1"></textarea>
+                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                        💡 支持从交换机复制的show interface和show mac address-table命令输出
+                    </small>
+                </div>
+            </div>
+
+            <!-- 文件上传区域 -->
+            <div id="fileInputSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">上传端口信息文件（.txt）：</label>
+                    <input type="file" class="form-control" name="port_file" id="portFile" accept=".txt">
+                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                        文件应包含交换机的show interface和show mac address-table命令输出
+                    </small>
+                </div>
+            </div>
+
+            <!-- 数据列选择 -->
+            <div class="form-group">
+                <label class="form-label">选择需要显示的数据列：</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="columns" value="port" checked>
+                        <span>端口</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="columns" value="status" checked>
+                        <span>状态</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="columns" value="mac" checked>
+                        <span>MAC地址</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="columns" value="vlan" checked>
+                        <span>VLAN信息</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-search"></i> 开始解析
+            </button>
+        </form>
+
+        <!-- ======================== 解析结果 ======================== -->
+        {% if result == 'success' %}
+            <div class="result-section">
+                <h3>解析结果</h3>
+
+                <!-- 结果操作按钮 -->
+                <div class="result-actions">
+                    <button type="button" class="btn-copy" data-target="resultTextarea">
+                        <i class="fas fa-copy"></i> 复制结果
+                    </button>
+                </div>
+
+                <!-- 结果表格 -->
+                <div class="table-container">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                {% for header in headers %}
+                                <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell if cell is not none else '' }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 隐藏的文本框用于复制 -->
+                <textarea id="resultTextarea" style="display: none;">{% for header in headers %}{{ header }}{% if not loop.last %}\t{% endif %}{% endfor %}
+{% for row in data %}{% for cell in row %}{{ cell if cell is not none else '' }}{% if not loop.last %}\t{% endif %}{% endfor %}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+
+                <div class="result-info">
+                    <p>共 {{ data|length }} 个端口</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 此模块 JavaScript 脚本 -->
+    <script src="{{ url_for('static', filename='js/modules/port_parser.js') }}"></script>
+</body>
+</html>

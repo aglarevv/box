@@ -54,11 +54,39 @@
                         <p>一键转换 .xlsx 文件至 SQLite 数据库</p>
                     </div>
                 </a>
+                <a href="{{ url_for('main.excel_sort') }}">
+                    <div class="function-card card-purple">
+                        <i class="fas fa-sort"></i>
+                        <h2>Excel排序</h2>
+                        <p>对 Excel 数据进行自然排序</p>
+                    </div>
+                </a>
                 <a href="{{ url_for('main.batch_ping') }}">
                     <div class="function-card card-green">
                         <i class="fas fa-wifi"></i>
                         <h2>批量Ping</h2>
                         <p>批量检测 IP 地址在线状态</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('main.port_parser') }}">
+                    <div class="function-card card-orange">
+                        <i class="fas fa-network-wired"></i>
+                        <h2>端口信息解析</h2>
+                        <p>解析交换机端口状态、VLAN、MAC地址</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('main.hj') }}">
+                    <div class="function-card card-red">
+                        <i class="fas fa-search"></i>
+                        <h2>ARP 信息解析</h2>
+                        <p>解析 ARP 表，映射 IP-MAC 到物理端口</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('oracle.oracle_page') }}">
+                    <div class="function-card card-purple">
+                        <i class="fas fa-database"></i>
+                        <h2>Oracle检查</h2>
+                        <p>拨开迷雾，看清数据库真容</p>
                     </div>
                 </a>
             </div>

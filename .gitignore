@@ -48,10 +48,14 @@ temp_uploads/
 *.sqlite
 .env
 config.local.py
+*.github/
+
+Oracledbcheck/
 
 # 开发文档
 FIX_BLUEPRINT_ROUTES.md
 REFACTOR_SUMMARY.md
+*.md
 
 # 日志文件
 *.log

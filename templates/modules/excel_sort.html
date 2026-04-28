@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel排序 - 乌尔里希工具箱</title>
+    <!-- 网页 favicon 图标 -->
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/tank.png') }}">
+    <!-- 公共样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <!-- 此模块样式表 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/excel_sort.css') }}">
+</head>
+<body>
+    <!-- ======================== 页面头部 ======================== -->
+    <div class="page-header">
+        <h1>
+            <img src="{{ url_for('static', filename='assets/tank.png') }}" alt="Logo" class="header-logo">
+            乌尔里希工具箱
+            <img src="{{ url_for('static', filename='assets/tool.png') }}" alt="Tool" class="header-tool">
+        </h1>
+        <p>高效 · 简洁 · 易用</p>
+    </div>
+
+    <!-- ======================== 功能模块容器 ======================== -->
+    <div class="function-container">
+        <!-- 功能页头部（标题 + 返回首页） -->
+        <div class="function-header">
+            <i class="fas fa-sort" style="color: #409eff;"></i>
+            <h2>Excel排序</h2>
+            <a href="{{ url_for('main.index') }}">
+                <i class="fas fa-home"></i> 返回首页
+            </a>
+        </div>
+
+        <!-- ======================== 提示信息 ======================== -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">
+                  {% if category == 'success' %}
+                      <i class="fas fa-check-circle"></i>
+                  {% elif category == 'error' %}
+                      <i class="fas fa-exclamation-circle"></i>
+                  {% elif category == 'info' %}
+                      <i class="fas fa-info-circle"></i>
+                  {% endif %}
+                  <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- ======================== 排序表单 ======================== -->
+        <form id="sortForm" method="POST" enctype="multipart/form-data" action="{{ url_for('main.excel_sort') }}">
+            <!-- 排序方式选择 -->
+            <div class="form-group">
+                <label class="form-label">排序方式：</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="sort_type" value="upload" checked> 上传文件
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="sort_type" value="paste"> 粘贴内容
+                    </label>
+                </div>
+            </div>
+
+            <!-- 文件上传区域 -->
+            <div id="uploadSection">
+                <div class="form-group">
+                    <label class="form-label">选择 Excel 文件（.xlsx）：</label>
+                    <input type="file" class="form-control" name="excel_file" id="excelFile" accept=".xlsx">
+                </div>
+
+                <div class="form-group" id="sheetGroup" style="display: none;">
+                    <label class="form-label">选择要排序的 Sheet：</label>
+                    <select class="form-control" name="sheet_name" id="sheetSelect">
+                        <option value="">请选择 Sheet</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 粘贴内容区域 -->
+            <div id="pasteSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">粘贴 Excel 数据（Tab 分隔）：</label>
+                    <textarea class="form-control" name="pasted_data" id="pastedData" rows="10" placeholder="请从 Excel 中复制数据，第一行为表头，各列用 Tab 分隔"></textarea>
+                    <small style="color: var(--text-placeholder); margin-top: 6px; display: block;">
+                        提示：从 Excel 复制时，请确保第一行是表头
+                    </small>
+                </div>
+            </div>
+
+            <!-- 排序列选择 -->
+            <div class="form-group" id="columnGroup" style="display: none;">
+                <label class="form-label">选择排序列（可多选）：</label>
+                <div id="columnCheckboxes" class="checkbox-group">
+                    <!-- 动态生成复选框 -->
+                </div>
+            </div>
+
+            <!-- 排序顺序 -->
+            <div class="form-group">
+                <label class="form-label">排序顺序：</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="ascending" value="true" checked> 升序
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="ascending" value="false"> 降序
+                    </label>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-sort"></i> 开始排序
+            </button>
+        </form>
+
+        <!-- ======================== 排序结果 ======================== -->
+        {% if result == 'success' %}
+            <div class="result-section">
+                <h3>排序结果</h3>
+
+                <!-- 结果操作按钮 -->
+                <div class="result-actions">
+                    <button type="button" class="btn-copy" id="copyBtn">
+                        <i class="fas fa-copy"></i> 复制结果
+                    </button>
+                </div>
+
+                <!-- 表格结果显示 -->
+                <div class="table-container" id="tableResultContainer">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                {% for header in headers %}
+                                <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell if cell is not none else '' }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 隐藏文本框仅作备选，不作为主复制逻辑 -->
+                <textarea id="resultTextarea" style="display: none;">{% for header in headers %}{{ header }}{% if not loop.last %}\t{% endif %}{% endfor %}
+{% for row in data %}{% for cell in row %}{{ cell if cell is not none else '' }}{% if not loop.last %}\t{% endif %}{% endfor %}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+
+                <div class="result-info">
+                    <p>共 {{ data|length }} 行数据</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 此模块 JavaScript 脚本 -->
+    <script src="{{ url_for('static', filename='js/modules/excel_sort.js') }}"></script>
+</body>
+</html>

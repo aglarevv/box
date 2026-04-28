@@ -53,8 +53,23 @@ def create_app():
     log.setLevel(logging.ERROR)
     app.logger.setLevel(logging.ERROR)
     
+    # ======================== 许可证检查 ========================
+    # 在应用启动时检查ToolBox许可证
+    try:
+        from backend.license_manager import get_license_manager
+        license_manager = get_license_manager()
+        is_valid, message, _ = license_manager.validate_license()
+        if is_valid:
+            app.logger.info(f"✓ {message}")
+        else:
+            app.logger.warning(f"⚠️ {message}")
+    except Exception as e:
+        app.logger.warning(f"许可证检查异常: {e}")
+    
     # ======================== 注册蓝图 ========================
     from app.routes import main_bp
+    from app.routes_oracle import oracle_bp
     app.register_blueprint(main_bp)
+    app.register_blueprint(oracle_bp)
     
     return app

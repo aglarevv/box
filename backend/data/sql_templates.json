@@ -1,0 +1,56 @@
+{
+  "version": {
+    "name": "数据库版本",
+    "sql": "SELECT * FROM v$version",
+    "description": "查询Oracle数据库版本信息",
+    "enabled": true
+  },
+  "createtime": {
+    "name": "创建时间",
+    "sql": "SELECT created FROM v$database",
+    "description": "查询数据库创建时间",
+    "enabled": true
+  },
+  "database_overview": {
+    "name": "数据库概览",
+    "sql": "SELECT name, dbid, db_unique_name, created, platform_name, log_mode FROM v$database",
+    "description": "查询数据库基本信息",
+    "enabled": true
+  },
+  "instance_info": {
+    "name": "实例信息",
+    "sql": "SELECT instance_number, instance_name, host_name, version, startup_time, status FROM v$instance",
+    "description": "查询实例信息",
+    "enabled": true
+  },
+  "memory_usage": {
+    "name": "内存使用",
+    "sql": "SELECT name, value FROM v$parameter WHERE name IN ('%sga%', '%pga%')",
+    "description": "查询SGA和PGA内存配置",
+    "enabled": true
+  },
+  "cpu_usage": {
+    "name": "CPU使用率",
+    "sql": "SELECT (SELECT value FROM v$parameter WHERE name = 'cpu_count') as cpu_cores FROM dual",
+    "description": "查询CPU核心数",
+    "enabled": true
+  },
+  "db_size": {
+    "name": "表空间使用",
+    "sql": "SELECT tablespace_name, ROUND(SUM(bytes)/1024/1024/1024, 2) as total_gb FROM dba_data_files GROUP BY tablespace_name",
+    "description": "查询表空间使用情况",
+    "enabled": true
+  },
+  "lock_info": {
+    "name": "锁等待",
+    "sql": "SELECT * FROM v$lock WHERE block > 0",
+    "description": "查询死锁和锁等待",
+    "enabled": true
+  },
+  "tbtop10": {
+    "name": "大表TOP10",
+    "sql": "SELECT owner, segment_name, ROUND(bytes/1024/1024, 2) as size_mb FROM (SELECT owner, segment_name, bytes FROM dba_segments WHERE segment_type = 'TABLE' ORDER BY bytes DESC) WHERE ROWNUM <= 10",
+    "description": "查询占用空间最大的10个表",
+    "enabled": true
+  }
+}
